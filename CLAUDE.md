@@ -62,10 +62,6 @@ two links can each be fine and their merge not be.
 
 Each crate has its own `CLAUDE.md` with module layout, patterns, and conventions.
 
-## Agent Workflow
-
-Agent roles and working rules live in the user's personal `~/.claude/` directory. This file adds what is specific to Sonda: its conventions and its checks.
-
 ## Coding Conventions
 
 - **Error handling**: `thiserror` in sonda-core, `anyhow` in CLI and server. Never `unwrap()` in
