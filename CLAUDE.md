@@ -5,6 +5,20 @@ testing pipelines, validating ingest paths, and simulating failure scenarios.
 
 The **core library is the product**. The CLI and HTTP server are delivery mechanisms built on top of it.
 
+## North Star
+
+Sonda sends huge volumes of realistic telemetry, reliably, with as little CPU and memory as possible, from a workshop laptop up to a cluster.
+
+1. **Performance first.** The hot path (generate, encode, send) gets the most care. Avoid allocations, copies and locks there.
+2. **Measure, don't guess.** A change that claims to be faster, or that touches the hot path, shows numbers from the benches in `sonda-core/benches/` (`metric_dispatch.rs`, `scheduler_baseline.rs`, `while_steady_state.rs`), before and after.
+3. **Memory stays flat.** A run that lasts hours uses the same memory as one that lasts minutes. Every buffer and queue has a limit.
+4. **Never hide trouble.** A slow or failing sink shows up in errors, logs or stats. Sonda never drops data silently.
+5. **One static binary that runs anywhere.** No runtime files, no system libraries, no OpenSSL.
+6. **Every dependency earns its place.** Prefer pure Rust and small crates. Put heavy or optional ones behind a feature flag.
+7. **Easy to share at workshops.** One download, one command, working examples.
+
+When two rules pull in different directions, the order is: correct output, then performance, then portability and size, then convenience. Example: a vendor SDK that pulls in OpenSSL breaks rule 5, so write a small pure-Rust client instead, or put the SDK behind a feature flag.
+
 ## Workspace Structure
 
 This is a Cargo workspace with three crates:
