@@ -4,6 +4,33 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.30.4](https://github.com/davidban77/sonda/compare/v1.30.3...v1.30.4) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** rustix 1.1.6 for RUSTSEC-2026-0486 and tokio 1.54.1 ([#793](https://github.com/davidban77/sonda/issues/793)) ([54d3272](https://github.com/davidban77/sonda/commit/54d32720ae944e84ee0df95f2da40b54c92e277f))
+* **deps:** serde_json 1.0.157 and url 2.5.9 for RUSTSEC-2026-0650, -0649, -0659, -0592 ([#784](https://github.com/davidban77/sonda/issues/784)) ([e85e7bf](https://github.com/davidban77/sonda/commit/e85e7bff3d229473390e0bb22660a91de297d630))
+
+
+### Documentation
+
+* **claude:** add the North Star and the rules that follow from it ([#792](https://github.com/davidban77/sonda/issues/792)) ([5a5e0c7](https://github.com/davidban77/sonda/commit/5a5e0c7f5ad31a7260e994c2558fbb9adc190ce5))
+* **claude:** list the CI gates and remove the Agent Workflow section ([#783](https://github.com/davidban77/sonda/issues/783)) ([4ee64f8](https://github.com/davidban77/sonda/commit/4ee64f8a8fabe8e306a4447346b142d79518e2c2))
+
+
+### CI/CD
+
+* bump grafana/grafana from 13.3.1 to 13.4.0 in /examples ([#786](https://github.com/davidban77/sonda/issues/786)) ([8bf4fe6](https://github.com/davidban77/sonda/commit/8bf4fe6b035958a48fcbe4853459be808466464a))
+* bump grafana/loki from 3.7.9 to 3.7.11 in /examples ([#781](https://github.com/davidban77/sonda/issues/781)) ([31e0acc](https://github.com/davidban77/sonda/commit/31e0acc68408881c4013dec83409360b50327808))
+* bump otel/opentelemetry-collector-contrib from 0.165.0 to 0.166.0 in /examples ([#778](https://github.com/davidban77/sonda/issues/778)) ([05fa596](https://github.com/davidban77/sonda/commit/05fa5968ba7b9445adb1ad7b92617fc9628fb2bc))
+* bump prom/alertmanager from v0.35.0 to v0.35.1 in /examples ([#776](https://github.com/davidban77/sonda/issues/776)) ([34ba2a1](https://github.com/davidban77/sonda/commit/34ba2a1965a18255a560fbb0599fd81158e6a229))
+* bump taiki-e/install-action from 2.90.5 to 2.90.18 ([#788](https://github.com/davidban77/sonda/issues/788)) ([e74d297](https://github.com/davidban77/sonda/commit/e74d297c7c624d03a789f80daf9c423d2365d592))
+* bump telegraf from 1.40.3 to 1.40.4 in /examples ([#780](https://github.com/davidban77/sonda/issues/780)) ([afe1260](https://github.com/davidban77/sonda/commit/afe126043f4d8f7e140b7e93755488befece8113))
+* bump victoriametrics/victoria-metrics from v1.156.0 to v1.158.0 in /examples ([#790](https://github.com/davidban77/sonda/issues/790)) ([ad87c24](https://github.com/davidban77/sonda/commit/ad87c24de3568b51f0945a1835b22edbb7587fac))
+* bump victoriametrics/vmagent from v1.156.0 to v1.158.0 in /examples ([#789](https://github.com/davidban77/sonda/issues/789)) ([77a016f](https://github.com/davidban77/sonda/commit/77a016f7b3919e6ddb83a54f42b84f544f73fac8))
+* bump victoriametrics/vmalert from v1.156.0 to v1.158.0 in /examples ([#787](https://github.com/davidban77/sonda/issues/787)) ([874dadd](https://github.com/davidban77/sonda/commit/874dadd022d0d57f1e9f8d4b90915a6062fe9b29))
+
 ## [1.30.3](https://github.com/davidban77/sonda/compare/v1.30.2...v1.30.3) (2026-11-16)
 
 
