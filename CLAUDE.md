@@ -5,6 +5,20 @@ testing pipelines, validating ingest paths, and simulating failure scenarios.
 
 The **core library is the product**. The CLI and HTTP server are delivery mechanisms built on top of it.
 
+## North Star
+
+Sonda sends huge volumes of realistic telemetry, reliably, with as little CPU and memory as possible, from a workshop laptop up to a cluster.
+
+1. **Performance first.** The hot path (generate, encode, send) gets the most care. Avoid allocations, copies and locks there.
+2. **Measure, don't guess.** A change that claims to be faster, or that touches the hot path, shows numbers from the benches in `sonda-core/benches/` (`metric_dispatch.rs`, `scheduler_baseline.rs`, `while_steady_state.rs`), before and after.
+3. **Memory stays flat.** A run that lasts hours uses the same memory as one that lasts minutes. Every buffer and queue has a limit.
+4. **Never hide trouble.** A slow or failing sink shows up in errors, logs or stats. Sonda never drops data silently.
+5. **One static binary that runs anywhere.** No runtime files, no system libraries, no OpenSSL.
+6. **Every dependency earns its place.** Prefer pure Rust and small crates. Put heavy or optional ones behind a feature flag.
+7. **Easy to share at workshops.** One download, one command, working examples.
+
+When two rules pull in different directions, the order is: correct output, then performance, then portability and size, then convenience. Example: a vendor SDK that pulls in OpenSSL breaks rule 5, so write a small pure-Rust client instead, or put the SDK behind a feature flag.
+
 ## Workspace Structure
 
 This is a Cargo workspace with three crates:
@@ -62,14 +76,6 @@ two links can each be fine and their merge not be.
 
 Each crate has its own `CLAUDE.md` with module layout, patterns, and conventions.
 
-## Agent Workflow
-
-Agent definitions and workflow rules live in the user's personal `~/.claude/` directory
-(agents, rules, skills). The orchestration rule defines the full pipeline.
-
-**Quick reference:** all code changes follow: `rust-implementer` → `doc` + `reviewer` + `UAT`,
-on a feature branch. The implementer writes code, tests, and doc updates.
-
 ## Coding Conventions
 
 - **Error handling**: `thiserror` in sonda-core, `anyhow` in CLI and server. Never `unwrap()` in
@@ -80,7 +86,7 @@ on a feature branch. The implementer writes code, tests, and doc updates.
   for RNG-based generators. Tests in `#[cfg(test)] mod tests` within the same file.
 - **Naming**: snake_case for modules/functions, PascalCase for types/traits. No abbreviations
   except widely understood ones (`tcp`, `udp`, `rng`).
-- **Formatting**: `cargo fmt` before every commit. `cargo clippy -- -D warnings` must pass.
+- **Formatting**: `cargo fmt` before every commit. `cargo clippy --workspace --all-targets -- -D warnings` must pass.
 - **Docs**: public items in sonda-core must have `///` doc comments.
 
 ## Quality Gates
@@ -90,7 +96,7 @@ Every commit must pass:
 ```bash
 cargo build --workspace
 cargo test --workspace --no-fail-fast
-cargo clippy --workspace -- -D warnings
+cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all -- --check
 ```
 
@@ -98,6 +104,21 @@ cargo fmt --all -- --check
 so a failure in `sonda-core` means `sonda-server` and the CLI integration tests never run at all.
 A run that aborted early has been reported as "everything passes" more than once. Name the
 failing tests individually; a count is not a result.
+
+CI also checks the feature boundaries and the advisory database. Run these before you push:
+
+```bash
+cargo test -p sonda-core --no-default-features --no-fail-fast
+cargo test -p sonda-core --no-default-features --doc
+cargo test --workspace --all-features --no-fail-fast
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo audit
+```
+
+- **Feature gates**: code in `sonda-core` that uses an item behind a feature (`config`, `runtime`, `schema`, `strict-config`) gates its imports and signatures with the same `#[cfg(feature = "...")]`. The no-default-features build catches a miss.
+- **On macOS**, three `sink::snmp::responder` tests fail under `--all-features`: they bind `127.0.0.2`, which macOS does not configure by default, and send a datagram larger than macOS allows. CI runs them on Linux.
+- **`cargo audit`** reads a live advisory database, so it can fail with no code change. Fix the advisory in the pull request where it appears: bump, patch, or an ignore with its reason.
+- **Build cache**: if builds turn slow, check `du -sh target/`. Above about 30 GB, run `cargo clean`. `.cargo/config.toml` sets `incremental = false` to keep the cache bounded; keep it.
 
 ## Writing a Check
 
