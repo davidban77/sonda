@@ -199,6 +199,7 @@ tasks:
           echo >&2
           echo "Nothing has been written — the committed bundle is untouched." >&2
           echo >&2
+          echo "To build the committed bundle on this host, use a Linux x86_64 container: task site:wasm:docker" >&2
           echo "Binaryen releases: https://github.com/WebAssembly/binaryen/releases" >&2
           echo "To build anyway for local testing (do NOT commit the result):" >&2
           echo "  SONDA_WASM_ALLOW_HOST=1 task site:wasm" >&2
@@ -245,6 +246,67 @@ tasks:
         python3 scripts/wasm_pins.py set-crate-version "$(python3 scripts/wasm_pins.py workspace-version)"
         python3 scripts/wasm_pins.py check
       - python3 scripts/check_wasm_size.py
+
+  site:wasm:docker:
+    desc: Rebuild the playground WebAssembly bundle in a Linux x86_64 container (needs Docker)
+    summary: |
+      Runs `task site:wasm` inside a throw-away linux/amd64 ubuntu container.
+      Use it on a host that is not Linux x86_64 (for example macOS), where
+      `task site:wasm` refuses to build the committed bundle.
+
+      Every tool is installed fresh on each run. The Rust toolchain,
+      wasm-bindgen and binaryen come from the pins in rust-toolchain.toml and
+      sonda_wasm.build.json; go-task matches the host's version. A run takes
+      several minutes, longer under emulation. Needs Docker.
+
+      The image digest, the Ubuntu package snapshot and rustup-init are pinned
+      in this task's vars; bump the digest and the snapshot together, with the
+      snapshot later than the image. The ca-certificates bootstrap comes from
+      the noble release pocket, which does not change.
+    vars:
+      IMAGE: ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+      UBUNTU_SNAPSHOT: 20261210T000000Z
+      RUSTUP_VERSION: 1.29.3
+      RUSTUP_INIT_SHA256: b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55
+    cmds:
+      - |
+        docker run --rm --platform linux/amd64 \
+          -v "$(pwd)":/work -v /work/target -w /work \
+          -e TASK_VERSION={{.TASK_VERSION}} \
+          -e UBUNTU_SNAPSHOT={{.UBUNTU_SNAPSHOT}} \
+          -e RUSTUP_VERSION={{.RUSTUP_VERSION}} \
+          -e RUSTUP_INIT_SHA256={{.RUSTUP_INIT_SHA256}} \
+          {{.IMAGE}} bash -c '
+            set -eu
+            export DEBIAN_FRONTEND=noninteractive
+            printf "Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nSuites: noble\nComponents: main\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n" \
+              > /etc/apt/sources.list.d/ubuntu.sources
+            apt-get update
+            apt-get install -y --no-install-recommends ca-certificates
+            printf "Types: deb\nURIs: https://snapshot.ubuntu.com/ubuntu/%s\nSuites: noble noble-updates noble-security\nComponents: main\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n" \
+              "$UBUNTU_SNAPSHOT" > /etc/apt/sources.list.d/ubuntu.sources
+            apt-get update
+            apt-get install -y --no-install-recommends curl ca-certificates openssl libssl3t64 build-essential python3
+            curl --proto "=https" --tlsv1.2 -fsSL -o /tmp/rustup-init \
+              "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/x86_64-unknown-linux-gnu/rustup-init"
+            echo "${RUSTUP_INIT_SHA256}  /tmp/rustup-init" | sha256sum -c -
+            chmod +x /tmp/rustup-init
+            /tmp/rustup-init -y --default-toolchain none --profile minimal
+            . "$HOME/.cargo/env"
+            rustup toolchain install
+            cargo install wasm-bindgen-cli --version "$(python3 scripts/wasm_pins.py get wasm_bindgen)" --locked
+            binaryen=$(python3 scripts/wasm_pins.py get binaryen)
+            curl -fsSL -o /tmp/binaryen.tar.gz \
+              "https://github.com/WebAssembly/binaryen/releases/download/version_${binaryen}/binaryen-version_${binaryen}-x86_64-linux.tar.gz"
+            tar xzf /tmp/binaryen.tar.gz -C /tmp
+            export PATH="/tmp/binaryen-version_${binaryen}/bin:$PATH"
+            curl -fsSL -o /tmp/task.tar.gz \
+              "https://github.com/go-task/task/releases/download/v${TASK_VERSION}/task_linux_amd64.tar.gz"
+            tar xzf /tmp/task.tar.gz -C /usr/local/bin task
+            task --version
+            task site:wasm
+            chmod 644 docs/site/docs/javascripts/sonda_wasm.js docs/site/docs/javascripts/sonda_wasm_bg.wasm docs/site/docs/javascripts/sonda_wasm.build.json
+          '
 
   site:editor:
     desc: Rebuild the vendored CodeMirror bundle for the playground editor
