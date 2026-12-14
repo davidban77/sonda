@@ -1,6 +1,6 @@
 [package]
 name = "sonda-server"
-version = "1.30.4"
+version = "1.30.5"
 edition.workspace = true
 authors.workspace = true
 license.workspace = true

@@ -2823,7 +2823,7 @@ dependencies = [
 
 [[package]]
 name = "sonda"
-version = "1.30.4"
+version = "1.30.5"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2846,7 +2846,7 @@ dependencies = [
 
 [[package]]
 name = "sonda-core"
-version = "1.30.4"
+version = "1.30.5"
 dependencies = [
  "aes",
  "async-trait",
@@ -2892,7 +2892,7 @@ dependencies = [
 
 [[package]]
 name = "sonda-server"
-version = "1.30.4"
+version = "1.30.5"
 dependencies = [
  "anyhow",
  "axum",
@@ -2925,7 +2925,7 @@ dependencies = [
 
 [[package]]
 name = "sonda-wasm"
-version = "1.30.4"
+version = "1.30.5"
 dependencies = [
  "serde",
  "serde_json",

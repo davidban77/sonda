@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.30.5](https://github.com/davidban77/sonda/compare/v1.30.4...v1.30.5) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** ship the RustCrypto stack update from [#794](https://github.com/davidban77/sonda/issues/794) ([#795](https://github.com/davidban77/sonda/issues/795)) ([5e1950a](https://github.com/davidban77/sonda/commit/5e1950ab8145b4935c88e6dae83337bdee4ea18e))
+
 ## [1.30.4](https://github.com/davidban77/sonda/compare/v1.30.3...v1.30.4) (2026-12-13)
 
 
