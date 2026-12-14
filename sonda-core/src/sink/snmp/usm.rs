@@ -20,10 +20,9 @@ use std::hash::BuildHasher;
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
-use cbc::cipher::generic_array::GenericArray;
 use cbc::cipher::{
-    consts::U16, AsyncStreamCipher, BlockCipher, BlockDecryptMut, BlockEncryptMut, KeyInit,
-    KeyIvInit,
+    consts::U16, Block, BlockCipherDecrypt, BlockCipherEncrypt, BlockModeDecrypt, BlockModeEncrypt,
+    BlockSizeUser, InOutBuf, Key, KeyInit, KeyIvInit,
 };
 use hmac::digest::Digest;
 use hmac::{Hmac, Mac};
@@ -529,46 +528,38 @@ fn iv(protocol: PrivProtocol, key: &[u8], boots: u32, time: u32, salt: &[u8; 8])
 
 /// Encrypt `data` in place under CBC with the block cipher `C`, whose key
 /// and block are `key` and `iv`; a partial last block is left as it is.
-fn cbc_encrypt<C>(
-    key: &GenericArray<u8, C::KeySize>,
-    iv: &GenericArray<u8, C::BlockSize>,
-    data: &mut [u8],
-) where
-    C: BlockEncryptMut + BlockCipher + KeyInit,
+fn cbc_encrypt<C>(key: &Key<C>, iv: &Block<C>, data: &mut [u8])
+where
+    C: BlockCipherEncrypt + KeyInit,
 {
     let mut cipher = cbc::Encryptor::<C>::new(key, iv);
-    for block in data.chunks_exact_mut(C::block_size()) {
-        cipher.encrypt_block_mut(GenericArray::from_mut_slice(block));
-    }
+    let (blocks, _) = InOutBuf::from(data).into_chunks();
+    cipher.encrypt_blocks_inout(blocks);
 }
 
 /// Decrypt `data` in place under CBC with the block cipher `C`; a partial
 /// last block is left as it is.
-fn cbc_decrypt<C>(
-    key: &GenericArray<u8, C::KeySize>,
-    iv: &GenericArray<u8, C::BlockSize>,
-    data: &mut [u8],
-) where
-    C: BlockDecryptMut + BlockCipher + KeyInit,
+fn cbc_decrypt<C>(key: &Key<C>, iv: &Block<C>, data: &mut [u8])
+where
+    C: BlockCipherDecrypt + KeyInit,
 {
     let mut cipher = cbc::Decryptor::<C>::new(key, iv);
-    for block in data.chunks_exact_mut(C::block_size()) {
-        cipher.decrypt_block_mut(GenericArray::from_mut_slice(block));
-    }
+    let (blocks, _) = InOutBuf::from(data).into_chunks();
+    cipher.decrypt_blocks_inout(blocks);
 }
 
 /// Encrypt or decrypt `data` in place under CFB-128 with AES and `key`,
 /// 16, 24 or 32 octets.
 fn aes_cfb(key: &[u8], iv: &[u8; 16], data: &mut [u8], encrypt: bool) {
-    fn run<C>(key: &GenericArray<u8, C::KeySize>, iv: &[u8; 16], data: &mut [u8], encrypt: bool)
+    fn run<C>(key: &Key<C>, iv: &[u8; 16], data: &mut [u8], encrypt: bool)
     where
-        C: BlockEncryptMut + BlockCipher<BlockSize = U16> + KeyInit,
+        C: BlockCipherEncrypt + BlockSizeUser<BlockSize = U16> + KeyInit,
     {
-        let iv = GenericArray::from_slice(iv);
+        let iv = Block::<C>::from(*iv);
         if encrypt {
-            cfb_mode::Encryptor::<C>::new(key, iv).encrypt(data);
+            cfb_mode::Encryptor::<C>::new(key, &iv).encrypt(data);
         } else {
-            cfb_mode::Decryptor::<C>::new(key, iv).decrypt(data);
+            cfb_mode::Decryptor::<C>::new(key, &iv).decrypt(data);
         }
     }
     match key.len() {
