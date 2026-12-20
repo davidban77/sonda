@@ -54,7 +54,7 @@ rstest = { workspace = true }
 tonic = { version = "0.14", default-features = false }
 prost = "0.14"
 tokio-stream = { version = "0.1", default-features = false }
-rcgen = { version = "0.13", default-features = false, features = ["pem", "ring"] }
+rcgen = { version = "0.14", default-features = false, features = ["pem", "ring"] }
 
 [lints]
 workspace = true
