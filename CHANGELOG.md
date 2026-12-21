@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.30.6](https://github.com/davidban77/sonda/compare/v1.30.5...v1.30.6) (2026-12-21)
+
+
+### CI/CD
+
+* bump otel/opentelemetry-collector-contrib from 0.166.0 to 0.167.0 in /examples ([#797](https://github.com/davidban77/sonda/issues/797)) ([a13f65e](https://github.com/davidban77/sonda/commit/a13f65e554ffe2b692ea1450155051edfae3a62d))
+* bump prom/prometheus from v3.16.0 to v3.17.0 in /examples ([#799](https://github.com/davidban77/sonda/issues/799)) ([ff63618](https://github.com/davidban77/sonda/commit/ff636180725b83235d9ead57170257dc2dbcdc94))
+* bump taiki-e/install-action from 2.90.18 to 2.91.3 ([#798](https://github.com/davidban77/sonda/issues/798)) ([fd7a9ef](https://github.com/davidban77/sonda/commit/fd7a9efc5ef76d9b7af8b318c7ea97df1fe3cd7a))
+
 ## [1.30.5](https://github.com/davidban77/sonda/compare/v1.30.4...v1.30.5) (2026-12-14)
 
 
