@@ -347,7 +347,7 @@ services:
   # This service is only started with --profile alerting.
   # ---------------------------------------------------------------------------
   webhook-receiver:
-    image: mendhak/http-https-echo:43
+    image: mendhak/http-https-echo:44
     profiles: [alerting]
     ports:
       - "8090:8080"
