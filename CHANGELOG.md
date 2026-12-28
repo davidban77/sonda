@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.30.6](https://github.com/davidban77/sonda/compare/v1.30.5...v1.30.6) (2026-12-28)
+
+
+### CI/CD
+
+* bump apache/kafka from 4.3.1 to 4.4.0 in /examples ([#814](https://github.com/davidban77/sonda/issues/814)) ([c696895](https://github.com/davidban77/sonda/commit/c6968957093390390e49917159f16b9a9b26d740))
+* bump grafana/grafana from 13.4.0 to 13.4.1 in /examples ([#817](https://github.com/davidban77/sonda/issues/817)) ([6e8e40e](https://github.com/davidban77/sonda/commit/6e8e40e6590fca0ac8b1e0e1897e76cd19938c62))
+* bump otel/opentelemetry-collector-contrib from 0.166.0 to 0.167.0 in /examples ([#797](https://github.com/davidban77/sonda/issues/797)) ([a13f65e](https://github.com/davidban77/sonda/commit/a13f65e554ffe2b692ea1450155051edfae3a62d))
+* bump prom/prometheus from v3.16.0 to v3.17.0 in /examples ([#799](https://github.com/davidban77/sonda/issues/799)) ([ff63618](https://github.com/davidban77/sonda/commit/ff636180725b83235d9ead57170257dc2dbcdc94))
+* bump taiki-e/install-action from 2.90.18 to 2.91.3 ([#798](https://github.com/davidban77/sonda/issues/798)) ([fd7a9ef](https://github.com/davidban77/sonda/commit/fd7a9efc5ef76d9b7af8b318c7ea97df1fe3cd7a))
+* bump telegraf from 1.40.4 to 1.41.0 in /examples ([#815](https://github.com/davidban77/sonda/issues/815)) ([1bafb9d](https://github.com/davidban77/sonda/commit/1bafb9d8dc20f68e4f27e1ee91eb77b721bc87f2))
+* bump victoriametrics/victoria-metrics in /examples ([#811](https://github.com/davidban77/sonda/issues/811)) ([4c0d525](https://github.com/davidban77/sonda/commit/4c0d52595927aa1b1e39f1fde05427a38b958c2d))
+* bump victoriametrics/vmagent from v1.158.0 to v1.159.0 in /examples ([#816](https://github.com/davidban77/sonda/issues/816)) ([be20069](https://github.com/davidban77/sonda/commit/be20069bdc2926792b305ace0ae7f4b61965ad52))
+* bump victoriametrics/vmalert from v1.158.0 to v1.159.0 in /examples ([#812](https://github.com/davidban77/sonda/issues/812)) ([7ea6110](https://github.com/davidban77/sonda/commit/7ea6110bd217c77aac231065d7aad24eabb69ba2))
+
 ## [1.30.5](https://github.com/davidban77/sonda/compare/v1.30.4...v1.30.5) (2026-12-14)
 
 
