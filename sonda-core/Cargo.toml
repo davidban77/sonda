@@ -86,7 +86,7 @@ cbc = { version = "0.2", default-features = false, optional = true }
 # where it pins a wildcard bind's reply source, and the hostname its default
 # SNMPv3 engine ID is made from.
 [target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
-nix = { version = "0.31", default-features = false, features = ["socket", "net", "uio", "hostname"], optional = true }
+nix = { version = "0.32", default-features = false, features = ["socket", "net", "uio", "hostname"], optional = true }
 
 [dev-dependencies]
 tempfile = "3"
